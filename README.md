@@ -7,7 +7,7 @@
 | Docente | Allan Roberto Avendano Sudario |
 | Grupo | 1 |
 | Integrantes | Allan Becerra, Mateo Chavez y Jeremy Llerena |
-| Fecha | 26 de noviembre de 2026 |
+| Fecha | 1 de diciembre de 2026 |
 
 ## Escenario
 
@@ -43,6 +43,22 @@ El informe incluye ahora el análisis de las instrucciones del programa:
 2. Cargar [`programa_inventario.s`](programa_inventario.s) y ejecutarlo completo.
 3. Comprobar los resultados: `$t8 = 48`, `$t4 = 18`, `$t7 = 25` y la palabra `estado` = **101**.
 4. Para ver las codificaciones de las Tablas 4 a 6, usar la vista de código ensamblado de MARS. El segmento `.text` empieza en `0x00400000`, así que `j FIN` apunta a `0x0040005C`.
+
+## Avance 3: modelos y riesgos de segmentación
+
+El análisis incorporado al informe Word y al PDF define:
+
+- Ejecución secuencial de 800 ps por instrucción y pipeline IF-ID-EX-MEM-WB de 220 ps por ciclo, con los supuestos de registros, memorias y saltos.
+- Identificación por instrucción de RAW, WAR, WAW, RAR y riesgos estructurales y de control. WAR/WAW no provocan conflictos en el modelo en orden; RAR no constituye un riesgo de datos.
+- Evaluación de stalls, forwarding, separación de memorias, flush y una extensión conceptual de renombramiento para ejecución fuera de orden.
+- Cronogramas de I04-I06: 11 ciclos sin forwarding y 8 con forwarding y un stall carga-uso. Son cálculos del modelo, no mediciones.
+- Actividades, escenarios E0-E6, evidencias y criterios de aceptación.
+
+## Entrega
+
+Repositorio público: [mchavez23MC/miniProyecto02](https://github.com/mchavez23MC/miniProyecto02).
+
+El SHA completo del commit de esta entrega se consulta con `git rev-parse HEAD` o en el historial de GitHub. Se informa por separado para evitar una autorreferencia dentro del commit.
 
 ## Archivos del proyecto
 
