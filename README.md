@@ -7,7 +7,7 @@
 | Docente | Allan Roberto Avendano Sudario |
 | Grupo | 1 |
 | Integrantes | Allan Becerra, Mateo Chavez y Jeremy Llerena |
-| Fecha | 1 de diciembre de 2026 |
+| Fecha | 9 de diciembre de 2026 |
 
 ## Escenario
 
@@ -21,8 +21,8 @@ El programa suma 36 (`$t5`) y 12 (`$t6`), con lo que obtiene 48 en `$t8`. El seg
 
 El informe incluye ahora el análisis de las instrucciones del programa:
 
-- **Clasificación R / I / J** de todas las instrucciones del código (Tabla 3). Las de formato R hacen los cálculos (`add`, `sub`, `syscall`), las de formato I acceden a memoria, cargan constantes y toman la decisión (`lw`, `sw`, `addi`, `beq`) y la de formato J salta a `FIN` (`j`).
-- **Campos y codificación** de las instrucciones seleccionadas, con su operación y su efecto en registros, memoria y PC (Tablas 4 a 7):
+- **Clasificación R / I / J** de todas las instrucciones del código (Tabla 4). Las de formato R hacen los cálculos (`add`, `sub`, `syscall`), las de formato I acceden a memoria, cargan constantes y toman la decisión (`lw`, `sw`, `addi`, `beq`) y la de formato J salta a `FIN` (`j`).
+- **Campos y codificación** de las instrucciones seleccionadas, con su operación y su efecto en registros, memoria y PC (Tablas 5 a 8):
 
 | Formato | Instrucción | Codificación |
 | --- | --- | --- |
@@ -34,15 +34,15 @@ El informe incluye ahora el análisis de las instrucciones del programa:
 | I | `beq $t8, $zero, CERO` | `0x13000003` |
 | J | `j FIN` | `0x08100017` |
 
-- **Datapath:** cómo intervienen el PC, la memoria de instrucciones, el banco de registros, la extensión de signo, la ALU, la memoria de datos, los multiplexores y la unidad de control, con las señales de control de cada instrucción (Tabla 8).
-- **Dependencias en un pipeline de 5 etapas:** RAW, WAR, WAW y de control presentes en el código (Tabla 9).
+- **Datapath:** cómo intervienen el PC, la memoria de instrucciones, el banco de registros, la extensión de signo, la ALU, la memoria de datos, los multiplexores y la unidad de control, con las señales de control de cada instrucción (Tabla 9).
+- **Dependencias en un pipeline de 5 etapas:** RAW, WAR, WAW y de control presentes en el código (ampliadas en la Tabla 14 del Avance 3).
 
 ## Cómo reproducir
 
 1. Abrir [Mipsy Web](https://cgi.cse.unsw.edu.au/~cs1521/mipsy/) (o MARS).
 2. Cargar [`programa_inventario.s`](programa_inventario.s) y ejecutarlo completo.
 3. Comprobar los resultados: `$t8 = 48`, `$t4 = 18`, `$t7 = 25` y la palabra `estado` = **101**.
-4. Para ver las codificaciones de las Tablas 4 a 6, usar la vista de código ensamblado de MARS. El segmento `.text` empieza en `0x00400000`, así que `j FIN` apunta a `0x0040005C`.
+4. Para ver las direcciones y codificaciones, abrir la pestaña *decompiled* de Mipsy (Figura 1 del informe) o la vista de código ensamblado de MARS; la pestaña *data* muestra `0c`, `19` y `65` en `0x10010000`, `0x10010010` y `0x10010020`. El segmento `.text` empieza en `0x00400000`, así que `j FIN` apunta a `0x0040005C`.
 
 ## Avance 3: modelos y riesgos de segmentación
 
@@ -53,6 +53,23 @@ El análisis incorporado al informe Word y al PDF define:
 - Evaluación de stalls, forwarding, separación de memorias, flush y una extensión conceptual de renombramiento para ejecución fuera de orden.
 - Cronogramas de I04-I06: 11 ciclos sin forwarding y 8 con forwarding y un stall carga-uso. Son cálculos del modelo, no mediciones.
 - Actividades, escenarios E0-E6, evidencias y criterios de aceptación.
+
+## Avance 4: localidad y memoria caché
+
+El informe se reorganizó con la plantilla del curso (Descripción, Análisis, Implementación, Conclusiones y Bibliografía) y reúne los cuatro avances. Lo nuevo de este avance:
+
+- **Accesos a la memoria de datos** con su dirección efectiva, verificados en Mipsy (Figura 2):
+
+| Instrucción | Dirección efectiva | Tipo | Valor |
+| --- | --- | --- | --- |
+| `lw $t0, 0($s0)` | `0x10010000` (`inventario`) | Lectura | 12 |
+| `lw $t7, 0($s1)` | `0x10010010` (`registro`) | Lectura | 25 |
+| `sw $t9, 0($s2)` | `0x10010020` (`estado`) | Escritura | 101 |
+
+- **Caché:** con bloques de 16 B, el `.space 12` deja cada variable en un bloque distinto y los 3 accesos fallan; con 32 B y 64 B aparecen 1 y 2 aciertos. Los fallos son todos obligatorios, por lo que el mapeo directo, asociativo por conjuntos y completamente asociativo dan el mismo resultado. En instrucciones, 23 búsquedas secuenciales: 16 aciertos y 7 fallos con bloques de 16 B.
+- **Registros más usados:** `$t1` (6 lecturas), `$t0` (5 lecturas y 2 escrituras), `$t2` y `$zero`; `$t3`, `$t4` (primera escritura) y `$t7` se calculan y no se usan.
+- **Localidad:** la temporal está en el banco de registros; en memoria solo hay localidad espacial, alta en instrucciones y débil en datos.
+- **Evidencias:** capturas de Mipsy Web en [`evidencias/`](evidencias/) (código ensamblado, segmento de datos y registros).
 
 ## Entrega
 
@@ -66,6 +83,7 @@ El SHA completo del commit de esta entrega se consulta con `git rev-parse HEAD` 
 - [Informe editable en Word](Control_de_inventario_en_MIPS_Grupo_1.docx)
 - [Código base MIPS comentado](c_digo_base_comentado.md)
 - [Programa listo para ensamblar (.s)](programa_inventario.s)
+- [Capturas de la ejecución en Mipsy](evidencias/)
 
 ## Referencias utilizadas
 
