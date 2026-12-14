@@ -1,5 +1,7 @@
 # Control de inventario de una tienda
 
+**Materia:** Organización y Arquitectura de Computadores · **Período:** 2026-2 · **Estado:** cuatro avances documentados.
+
 | Datos del proyecto | Detalle |
 | --- | --- |
 | Institución | Universidad Espíritu Santo, Facultad de Ingeniería |
@@ -8,6 +10,18 @@
 | Grupo | 1 |
 | Integrantes | Allan Becerra, Mateo Chavez y Jeremy Llerena |
 | Fecha | 9 de diciembre de 2026 |
+
+## Capturas / Demo
+
+Consulta las figuras de la ejecución y los registros en el [informe en PDF](Control_de_inventario_en_MIPS_Grupo_1.pdf). El repositorio no contiene una copia independiente de las capturas en `docs/screenshots/`.
+
+## Funcionalidad
+
+El programa lee dos posiciones de memoria, calcula un resultado y guarda un indicador de estado. El informe documenta formatos de instrucción, datapath, riesgos de segmentación y el efecto del tamaño de bloque en la caché. [Hito: avance de localidad y caché](https://github.com/mchavez23MC/miniProyecto02/commit/533e4e19).
+
+## Tecnologías
+
+Ensamblador MIPS y simulación con Mipsy Web o MARS.
 
 ## Escenario
 
@@ -37,7 +51,7 @@ El informe incluye ahora el análisis de las instrucciones del programa:
 - **Datapath:** cómo intervienen el PC, la memoria de instrucciones, el banco de registros, la extensión de signo, la ALU, la memoria de datos, los multiplexores y la unidad de control, con las señales de control de cada instrucción (Tabla 9).
 - **Dependencias en un pipeline de 5 etapas:** RAW, WAR, WAW y de control presentes en el código (ampliadas en la Tabla 14 del Avance 3).
 
-## Cómo reproducir
+## Ejecución
 
 1. Abrir [Mipsy Web](https://cgi.cse.unsw.edu.au/~cs1521/mipsy/) (o MARS).
 2. Cargar [`programa_inventario.s`](programa_inventario.s) y ejecutarlo completo.
@@ -69,7 +83,7 @@ El informe se reorganizó con la plantilla del curso (Descripción, Análisis, I
 - **Caché:** con bloques de 16 B, el `.space 12` deja cada variable en un bloque distinto y los 3 accesos fallan; con 32 B y 64 B aparecen 1 y 2 aciertos. Los fallos son todos obligatorios, por lo que el mapeo directo, asociativo por conjuntos y completamente asociativo dan el mismo resultado. En instrucciones, 23 búsquedas secuenciales: 16 aciertos y 7 fallos con bloques de 16 B.
 - **Registros más usados:** `$t1` (6 lecturas), `$t0` (5 lecturas y 2 escrituras), `$t2` y `$zero`; `$t3`, `$t4` (primera escritura) y `$t7` se calculan y no se usan.
 - **Localidad:** la temporal está en el banco de registros; en memoria solo hay localidad espacial, alta en instrucciones y débil en datos.
-- **Evidencias:** capturas de Mipsy Web en [`evidencias/`](evidencias/) (código ensamblado, segmento de datos y registros).
+- **Evidencias:** figuras de Mipsy Web en el [informe](Control_de_inventario_en_MIPS_Grupo_1.pdf).
 
 ## Entrega
 
@@ -83,7 +97,19 @@ El SHA completo del commit de esta entrega se consulta con `git rev-parse HEAD` 
 - [Informe editable en Word](Control_de_inventario_en_MIPS_Grupo_1.docx)
 - [Código base MIPS comentado](c_digo_base_comentado.md)
 - [Programa listo para ensamblar (.s)](programa_inventario.s)
-- [Capturas de la ejecución en Mipsy](evidencias/)
+
+## Métricas de progreso
+
+| Indicador | Valor al 14 de diciembre de 2026 |
+| --- | --- |
+| Commits en main, antes de este README | 4 |
+| Avances documentados | 4 |
+| Último cambio en código y documentación | 2026-12-09 |
+| Validación | Resultado reproducible en el simulador; cobertura no medida |
+
+## Reflexión y aprendizajes
+
+El resultado en memoria permite comprobar el programa, pero no permite deducir por sí solo cuántos ciclos tarda. La comparación de segmentación requería declarar los supuestos y distinguir los ciclos calculados de una medición. Una mejora sería automatizar el trazado de accesos y contrastar los casos con otro tamaño de bloque y otra alineación.
 
 ## Referencias utilizadas
 
